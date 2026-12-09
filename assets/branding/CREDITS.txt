@@ -1,0 +1,23 @@
+Instrumento virtual de Percusión Sinfónica y Teclados de Láminas Orquestales: Timbales (Hits y Redobles), Triángulos (abierto, apagado, redoble), Xilófono (baqueta dura y media), Marimba, Glockenspiel, Vibráfono, Campanas Tubulares, Bombo de Concierto (Gran Cassa), Caja Sinfónica, Platillos de Choque (Piatti), Platillo Suspendido, Tam-Tam/Gong, Pandereta y Percusión Auxiliar, con 9 presets sinfónicos y secuencias de audición orquestal.
+
+© 2026 Manuel Camargo — Don-Key Plugins.
+
+LICENCIA
+Don-Key Symphonic Perc es software libre y gratuito: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la GNU General Public License, versión 3 (GPLv3). Quien distribuya el plugin o una versión modificada debe hacerlo con la misma licencia y entregando el código fuente.
+
+Se distribuye SIN NINGUNA GARANTÍA, ni siquiera la de comerciabilidad o idoneidad para un propósito particular.
+
+La música y las orquestaciones que hagas con Don-Key Symphonic Perc son 100% tuyas y no quedan sujetas a esta licencia.
+
+Código fuente: https://github.com/manueljcamargop/Don-Key-Symphonic-Perc
+
+SONIDOS (DOMINIO PÚBLICO — CC0-1.0)
+Todas las muestras incluidas son libres de regalías bajo licencia Creative Commons Zero (CC0-1.0):
+• Versilian Community Sample Library (VCSL) — Versilian Studios LLC (github.com/sgossner/VCSL): Timbales Sinfónicos (Timpani 1 hits & rolls), Xilófono (Hard & Medium Mallets), Marimba Sinfónica, Glockenspiel, Vibráfono, Campanas Tubulares (Tubular Bells 1 & 2), Bombo de Concierto (Bass Drum 2), Caja Sinfónica (Snare Drum Modern 1), Triángulos (1, 3 y 6), Platillos de Choque (Clash Cymbals 1), Platillo Suspendido (Suspended Cymbal 1), Tam-Tam/Gong, Pandereta, Slapstick, Sleigh Bells, Woodblock, Bell Tree, Anvil y Finger Cymbals.
+
+COMPONENTES DE TERCEROS
+• JUCE 9 — © Raw Material Software Limited. Usado bajo licencia GPLv3 (juce.com).
+• VST3 SDK — © Steinberg Media Technologies GmbH. VST es una marca registrada de Steinberg Media Technologies GmbH.
+• Reverb de Sala Sinfónica implementada con juce::dsp::Reverb (basada en Freeverb, dominio público).
+
+Don-Key Symphonic Perc no está afiliado a Steinberg, Raw Material Software ni Versilian Studios.

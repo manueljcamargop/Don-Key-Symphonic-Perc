@@ -1,0 +1,187 @@
+name: Build Don Key Symphonic Perc (macOS, Windows & Linux)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: macOS Universal (VST3 + AU + Standalone + PKG)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE FetchContent
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-9.0.6-macos-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure CMake (Universal arm64 + x86_64)
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="11.0"
+
+      - name: Build VST3, AU, Standalone & Tests
+        run: cmake --build build --config Release -j 4
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Package macOS .pkg & .zip
+        run: |
+          chmod +x installer/mac/make-mac-pkg.sh
+          ./installer/mac/make-mac-pkg.sh
+          mkdir -p dist/macOS
+          cp -R "build/DonKeySymphonicPerc_artefacts/Release/VST3/Don Key Symphonic Perc.vst3" dist/macOS/
+          cp -R "build/DonKeySymphonicPerc_artefacts/Release/AU/Don Key Symphonic Perc.component" dist/macOS/
+          cp -R "build/DonKeySymphonicPerc_artefacts/Release/Standalone/Don Key Symphonic Perc.app" dist/macOS/
+          cp LICENSE ASSETS_LICENSE.md README.md assets/branding/CREDITS.txt dist/macOS/
+          (cd dist && zip -r DonKeySymphonicPerc-macOS-Universal.zip macOS/)
+          rm -rf dist/macOS
+          ls -lh dist/
+
+      - name: Upload macOS Release Assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets-macos
+          path: |
+            dist/*.pkg
+            dist/*.zip
+
+  build-windows:
+    name: Windows x64 (VST3 + Standalone + Setup.exe)
+    runs-on: windows-2022
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE FetchContent
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-9.0.6-win-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure CMake (x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3, Standalone & Tests
+        run: cmake --build build --config Release -j 4
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Package Windows .exe Installer & .zip
+        shell: bash
+        run: |
+          VERSION=$(sed -nE 's/^project\(DonKeySymphonicPerc VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
+          mkdir -p dist
+          "$ISCC" //Q "//DAppVersion=$VERSION" \
+            "//DSourceDir=$GITHUB_WORKSPACE\\build\\DonKeySymphonicPerc_artefacts\\Release" \
+            "//DOutputDir=$GITHUB_WORKSPACE\\dist" \
+            installer/DonKeySymphonicPerc.iss
+          mkdir -p dist/Windows
+          cp -R "build/DonKeySymphonicPerc_artefacts/Release/VST3/Don Key Symphonic Perc.vst3" dist/Windows/
+          cp "build/DonKeySymphonicPerc_artefacts/Release/Standalone/Don Key Symphonic Perc.exe" dist/Windows/
+          cp LICENSE ASSETS_LICENSE.md README.md assets/branding/CREDITS.txt dist/Windows/
+          powershell -NoProfile -Command "Compress-Archive -Path 'dist/Windows' -DestinationPath 'dist/DonKeySymphonicPerc-Windows-x64.zip' -Force"
+          rm -rf dist/Windows
+          ls -lh dist/
+
+      - name: Upload Windows Release Assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+
+  build-linux:
+    name: Linux x64 (VST3 + Standalone + .deb)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE FetchContent
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-9.0.6-linux-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Install JUCE Linux Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config dpkg-dev \
+            libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxi-dev libfreetype-dev libfontconfig1-dev \
+            libgl1-mesa-dev libcurl4-openssl-dev
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3, Standalone & Tests
+        run: cmake --build build --config Release -j 4
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package Linux .deb & .tar.gz
+        run: |
+          chmod +x scripts/make-deb.sh
+          ./scripts/make-deb.sh
+          dpkg-deb --info dist/don-key-symphonic-perc_*_amd64.deb
+          mkdir -p dist/Linux
+          cp -R "build/DonKeySymphonicPerc_artefacts/Release/VST3/Don Key Symphonic Perc.vst3" dist/Linux/
+          cp "build/DonKeySymphonicPerc_artefacts/Release/Standalone/Don Key Symphonic Perc" dist/Linux/
+          cp LICENSE ASSETS_LICENSE.md README.md assets/branding/CREDITS.txt dist/Linux/
+          tar -czf dist/DonKeySymphonicPerc-Linux-x64.tar.gz -C dist Linux
+          rm -rf dist/Linux
+          ls -lh dist/
+
+      - name: Upload Linux Release Assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets-linux
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+
+  publish-release:
+    name: Publish Multi-Platform GitHub Release
+    needs: [ build-macos, build-windows, build-linux ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all platform assets
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create GitHub Release with all installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh release-files/
+          gh release create "${GITHUB_REF_NAME}" release-files/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Don-Key Symphonic Perc ${GITHUB_REF_NAME} (Mac, Windows & Linux)" \
+            --notes "Instaladores oficiales de **Don-Key Symphonic Perc ${GITHUB_REF_NAME}** by Manuel Camargo:
+          - **macOS Universal (Apple Silicon + Intel):** \`DonKeySymphonicPerc-...-macOS.pkg\` (VST3 + AU + App) y \`DonKeySymphonicPerc-macOS-Universal.zip\`
+          - **Windows x64:** \`DonKeySymphonicPerc-...-Windows-x64-Setup.exe\` (VST3 + App) y \`DonKeySymphonicPerc-Windows-x64.zip\`
+          - **Linux x64:** \`don-key-symphonic-perc_..._amd64.deb\` (VST3 + App) y \`DonKeySymphonicPerc-Linux-x64.tar.gz\`
+
+          Licencia GPLv3 con 253 muestras VCSL CC0-1.0 incluidas."
