@@ -113,11 +113,11 @@ void InstrumentSelectorButton::paint(juce::Graphics& g)
 
     auto titleRect = inner.removeFromTop(inner.getHeight() * 0.56f);
     g.setColour(selected ? palette::textPrimary : palette::textPrimary.withAlpha(0.88f));
-    g.setFont(juce::Font(juce::FontOptions(12.2f * uiScale, juce::Font::bold)));
+    g.setFont(juce::Font(juce::FontOptions(11.6f * uiScale, juce::Font::bold)));
     g.drawText(title, titleRect.toNearestInt(), juce::Justification::bottomLeft, true);
 
     g.setColour(selected ? accent : palette::textMuted);
-    g.setFont(juce::Font(juce::FontOptions(10.0f * uiScale, selected ? juce::Font::bold : juce::Font::plain)));
+    g.setFont(juce::Font(juce::FontOptions(9.8f * uiScale, selected ? juce::Font::bold : juce::Font::plain)));
     g.drawText(subtitle, inner.toNearestInt(), juce::Justification::topLeft, true);
 }
 
@@ -625,15 +625,15 @@ DonKeySymphonicAudioProcessorEditor::DonKeySymphonicAudioProcessorEditor(DonKeyS
 
     struct LeftBtnMeta { const char* title; const char* sub; PadSection sec; };
     const std::array<LeftBtnMeta, kNumPresets> btnMeta {{
-        { "Orquesta Sinfonica",  "Kit Completo • 20 Pads",  PadSection::Drums },
-        { "Triangulos y Platos", "Efectos • 20 Pads",       PadSection::Triangles },
+        { "Orquesta Sinfonica",  "Kit Completo | 20 Pads",  PadSection::Drums },
+        { "Triangulos y Platos", "Efectos | 20 Pads",       PadSection::Triangles },
         { "Timbales (Timpani)",  "C2-C4 Golpes + Redobles", PadSection::Timpani },
-        { "Xilofono (Dura)",     "F3-C7 • Brillante",       PadSection::Mallets },
-        { "Xilofono (Media)",    "F3-C7 • Calido",          PadSection::Mallets },
-        { "Marimba Sinfonica",   "F1-C6 • 5 Octavas",       PadSection::Mallets },
-        { "Glockenspiel",        "G4-C7 • Carillon",        PadSection::Triangles },
-        { "Vibrafono",           "F2-E5 • Expresivo",       PadSection::Aux },
-        { "Campanas Tubulares",  "C3-F5 • Chimes",          PadSection::Cymbals }
+        { "Xilofono (Dura)",     "F3-C7 | Brillante",       PadSection::Mallets },
+        { "Xilofono (Media)",    "F3-C7 | Calido",          PadSection::Mallets },
+        { "Marimba Sinfonica",   "F1-C6 | 5 Octavas",       PadSection::Mallets },
+        { "Glockenspiel",        "G4-C7 | Carillon",        PadSection::Triangles },
+        { "Vibrafono",           "F2-E5 | Expresivo",       PadSection::Aux },
+        { "Campanas Tubulares",  "C3-F5 | Chimes",          PadSection::Cymbals }
     }};
 
     for (int i = 0; i < kNumPresets; ++i)
@@ -843,7 +843,7 @@ void DonKeySymphonicAudioProcessorEditor::refreshInspectorInfo()
     if (customName.isNotEmpty())
         inspectorSubtitleLabel.setText("Custom: " + customName + "  (" + def.noteLabel + ")", juce::dontSendNotification);
     else
-        inspectorSubtitleLabel.setText(juce::String(def.noteLabel) + "  •  "
+        inspectorSubtitleLabel.setText(juce::String(def.noteLabel) + "  |  "
             + juce::String(audioProcessor.getSamplerEngine().getLoadedSampleCountForPad(selectedPadIndex))
             + " muestras CC0", juce::dontSendNotification);
 }
@@ -1005,7 +1005,7 @@ void DonKeySymphonicAudioProcessorEditor::paint(juce::Graphics& g)
 
     g.setColour(palette::brassGold);
     g.setFont(juce::Font(juce::FontOptions(10.0f * s, juce::Font::bold)));
-    g.drawText("ORQUESTA SINFONICA  •  VCSL CC0-1.0",
+    g.drawText("ORQUESTA SINFONICA  |  VCSL CC0-1.0",
                titleX, juce::roundToInt(33.0f * s), juce::roundToInt(270.0f * s), juce::roundToInt(16.0f * s),
                juce::Justification::centredLeft, false);
 
@@ -1060,7 +1060,7 @@ void DonKeySymphonicAudioProcessorEditor::paint(juce::Graphics& g)
                            .removeFromBottom(juce::roundToInt(22.0f * s));
         g.setColour(palette::textPrimary.withAlpha(0.86f));
         g.setFont(juce::Font(juce::FontOptions(11.5f * s, juce::Font::bold)));
-        g.drawText("Muestras reales CC0 (VCSL)  •  Afinacion A4=440 Hz  •  Toca con teclado MIDI o haz clic abajo",
+        g.drawText("Muestras reales CC0 (VCSL)  |  Afinacion A4=440 Hz  |  Toca con teclado MIDI o haz clic abajo",
                    botText, juce::Justification::centredLeft, true);
     }
 
@@ -1134,7 +1134,7 @@ void DonKeySymphonicAudioProcessorEditor::resized()
     auto body = bounds.reduced(margin);
 
     // Left Instrument Selector Rail
-    const int leftW = juce::roundToInt(212.0f * s);
+    const int leftW = juce::roundToInt(228.0f * s);
     leftRailBounds = body.removeFromLeft(leftW);
     body.removeFromLeft(margin);
 
