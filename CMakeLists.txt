@@ -80,6 +80,8 @@ juce_add_plugin(DonKeySymphonicPerc
     PLUGIN_CODE DkOp
     FORMATS ${DONKEY_PLUGIN_FORMATS}
     PRODUCT_NAME "Don Key Symphonic Perc"
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/don-key-icon-256.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/assets/branding/don-key-icon-256.png"
     VST3_CATEGORIES "Instrument|Percussion"
     AU_MAIN_TYPE "kAudioUnitType_MusicDevice"
 )

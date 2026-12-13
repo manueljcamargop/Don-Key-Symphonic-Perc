@@ -67,6 +67,9 @@ if [ -d "$WORK/root_app/$NAME.app" ]; then
 fi
 
 cp "$ROOT_DIR/LICENSE" "$WORK/resources/License.txt"
+# Logo Don-Key en el instalador y pantalla final de creditos
+cp "$ROOT_DIR/assets/branding/don-key-icon-256.png" "$WORK/resources/background.png"
+cp "$ROOT_DIR/assets/branding/CREDITS.txt" "$WORK/resources/Conclusion.txt"
 cat > "$WORK/resources/Welcome.txt" <<EOF
 $NAME $VERSION
 by Manuel Camargo — Don-Key Plugins
@@ -88,6 +91,9 @@ cat > "$WORK/Distribution.xml" <<EOF
     <title>$NAME $VERSION</title>
     <welcome file="Welcome.txt"/>
     <license file="License.txt"/>
+    <conclusion file="Conclusion.txt"/>
+    <background file="background.png" alignment="bottomleft" scaling="none"/>
+    <background-darkAqua file="background.png" alignment="bottomleft" scaling="none"/>
     <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
     <volume-check>
