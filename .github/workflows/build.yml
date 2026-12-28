@@ -99,6 +99,17 @@ jobs:
           rm -rf dist/Windows
           ls -lh dist/
 
+      - name: Package Windows VST3 ZIP & SHA-256
+        shell: pwsh
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -match 'project\(DonKeySymphonicPerc VERSION ([0-9.]+)') { $version = $Matches[1] } else { throw "No version found in CMakeLists.txt" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $vst3Zip = "dist/Don-Key-Symphonic-Perc-$version-Windows-x64-VST3.zip"
+          Compress-Archive -Path "build/DonKeySymphonicPerc_artefacts/Release/VST3/Don Key Symphonic Perc.vst3" -DestinationPath $vst3Zip -Force
+          $hash = (Get-FileHash -Path $vst3Zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $vst3Zip)" | Set-Content -NoNewline "$vst3Zip.sha256"
+
       - name: Upload Windows Release Assets
         uses: actions/upload-artifact@v4
         with:
@@ -106,6 +117,7 @@ jobs:
           path: |
             dist/*.exe
             dist/*.zip
+            dist/*.sha256
 
   build-linux:
     name: Linux x64 (VST3 + Standalone + .deb)
